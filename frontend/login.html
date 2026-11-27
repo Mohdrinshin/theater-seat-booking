@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#09090c" />
+    <title>Sign in · PVR Cinemas</title>
+  </head>
+  <body data-auth-mode="login">
+    <main class="account-page">
+      <section class="account-story">
+        <a class="brand" href="/" aria-label="PVR Cinemas home"><img src="/assets/logo/logo.svg" alt="" /><span>PVR <b>CINEMAS</b></span></a>
+        <div class="story-copy"><p class="eyebrow"><i></i> YOUR SEAT IS WAITING</p><h1>Come back<br />to the <em>magic.</em></h1><p>Sign in to get back to the movies and make your next night out feel special.</p></div>
+        <div class="story-screen" aria-hidden="true"><span>TONIGHT<br />IS A GOOD NIGHT<br />FOR A MOVIE</span><i></i></div>
+        <span class="story-footnote">PVR CINEMAS <b>·</b> THE BIG SCREEN EXPERIENCE</span>
+      </section>
+      <section class="account-form-side">
+        <a class="account-back" href="/">← Back home</a>
+        <div class="account-card">
+          <p class="account-kicker">WELCOME BACK</p>
+          <h2>Sign in</h2>
+          <p class="account-intro">Enter your details to continue to the theater.</p>
+          <form id="account-form" novalidate>
+            <label>Email address<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required /></label>
+            <label>Password<input type="password" name="password" autocomplete="current-password" placeholder="Your password" required /></label>
+            <p class="account-message" id="account-message" role="status" aria-live="polite"></p>
+            <button class="button button-primary account-submit" id="account-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+          </form>
+          <p class="account-switch">New to PVR? <a href="/signup.html">Create an account</a></p>
+          <div class="account-divider"><span></span>OR<span></span></div>
+          <a class="button button-outline" href="/booking.html">Continue as guest</a>
+        </div>
+        <p class="account-legal">By continuing, you agree to use your account responsibly.</p>
+      </section>
+    </main>
+    <script type="module" src="/src/account.js"></script>
+  </body>
+</html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#09090c" />
+    <title>Create account · PVR Cinemas</title>
+  </head>
+  <body data-auth-mode="signup">
+    <main class="account-page">
+      <section class="account-story">
+        <a class="brand" href="/" aria-label="PVR Cinemas home"><img src="/assets/logo/logo.svg" alt="" /><span>PVR <b>CINEMAS</b></span></a>
+        <div class="story-copy"><p class="eyebrow"><i></i> MAKE IT A MOVIE NIGHT</p><h1>Good stories<br />start with <em>you.</em></h1><p>Create your account and make choosing your next cinema seat part of the fun.</p></div>
+        <div class="story-screen" aria-hidden="true"><span>YOUR NEXT<br />FAVORITE FILM<br />STARTS HERE</span><i></i></div>
+        <span class="story-footnote">PVR CINEMAS <b>·</b> THE BIG SCREEN EXPERIENCE</span>
+      </section>
+      <section class="account-form-side">
+        <a class="account-back" href="/">← Back home</a>
+        <div class="account-card">
+          <p class="account-kicker">JOIN THE SHOW</p>
+          <h2>Create your account</h2>
+          <p class="account-intro">A few details and your next movie night is closer.</p>
+          <form id="account-form" novalidate>
+            <label>Email address<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required /></label>
+            <label>Password<input type="password" name="password" autocomplete="new-password" placeholder="At least 8 characters" minlength="8" required /></label>
+            <label>Confirm password<input type="password" name="confirmPassword" autocomplete="new-password" placeholder="Enter your password again" minlength="8" required /></label>
+            <p class="account-message" id="account-message" role="status" aria-live="polite"></p>
+            <button class="button button-primary account-submit" id="account-submit" type="submit">Create account <span aria-hidden="true">→</span></button>
+          </form>
+          <p class="account-switch">Already have an account? <a href="/login.html">Sign in</a></p>
+          <div class="account-divider"><span></span>OR<span></span></div>
+          <a class="button button-outline" href="/booking.html">Continue as guest</a>
+        </div>
+        <p class="account-legal">Your account details are protected and only used for your cinema experience.</p>
+      </section>
+    </main>
+    <script type="module" src="/src/account.js"></script>
+  </body>
+</html>

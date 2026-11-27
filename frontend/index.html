@@ -3,23 +3,65 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Theater 3D</title>
+    <meta name="theme-color" content="#09090c" />
+    <meta name="description" content="Choose your seats and step into a premium 3D cinema experience." />
+    <title>PVR Cinemas — Your next movie night</title>
   </head>
   <body>
-    <div id="app">
-      <div id="canvas-wrap">
-        <div id="legend"><i class="av"></i>Available <i class="se"></i>Selected <i class="oc"></i>Occupied</div>
-      </div>
-      <aside id="panel"></aside>
-      <div id="toolbar">
-        <button id="btn-orbit">Orbit</button>
-        <button id="btn-seat" disabled>View from seat</button>
-        <button id="btn-audio" type="button" aria-label="Turn ambience on" aria-pressed="false">Sound: Off</button>
-        <button id="btn-quality" type="button" aria-label="Rendering quality: Auto">Quality: Auto</button>
-        <button id="btn-builder">Owner studio</button>
-      </div>
+    <div class="site-shell">
+      <header class="site-header">
+        <a class="brand" href="/" aria-label="PVR Cinemas home">
+          <img src="/assets/logo/logo.svg" alt="" />
+          <span>PVR <b>CINEMAS</b></span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a class="nav-current" href="/">Home</a>
+          <a href="/booking.html">Book seats</a>
+          <a href="/booking.html?studio=1">Owner studio</a>
+        </nav>
+        <div class="site-account-actions" id="site-account-actions">
+          <a class="sign-in-link" href="/login.html">Sign in</a>
+          <a class="button button-small" href="/signup.html">Create account</a>
+        </div>
+      </header>
+
+      <main>
+        <section class="home-hero">
+          <div class="hero-copy">
+            <p class="eyebrow"><i></i> THE BIG SCREEN IS CALLING</p>
+            <h1>Movie night,<br /><em>made memorable.</em></h1>
+            <p class="hero-description">Find your film, choose the perfect seat, and preview the screen from your place in the auditorium before you book.</p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="/booking.html">Explore showtimes <span aria-hidden="true">↗</span></a>
+              <a class="button button-quiet" href="/signup.html">Create your account</a>
+            </div>
+            <div class="hero-proof"><span class="proof-icon">✦</span><span><b>Your seat, your view</b><small>Preview the theater in real 3D</small></span><span class="proof-divider"></span><span><b>Secure checkout</b><small>Simple, protected booking</small></span></div>
+          </div>
+
+          <div class="hero-art" aria-label="Illustration of a premium cinema auditorium">
+            <div class="art-glow"></div>
+            <div class="art-screen-frame"><div class="art-screen"><span>THE SHOW<br />STARTS HERE</span><i></i></div></div>
+            <div class="art-curtain art-curtain-left"></div><div class="art-curtain art-curtain-right"></div>
+            <div class="art-stage"></div>
+            <div class="art-seats art-seats-back"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="art-seats art-seats-mid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="art-seats art-seats-front"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <span class="art-caption">THEATER 03 <i>·</i> PREMIUM AUDITORIUM</span>
+            <span class="art-side-label">A BETTER VIEW BEGINS WITH YOUR SEAT</span>
+          </div>
+          <div class="hero-index"><span>01</span><i></i><span>THEATER EXPERIENCE</span></div>
+        </section>
+
+        <section class="experience-strip" aria-label="Booking features">
+          <article><span class="feature-number">01</span><div><h2>Choose your place</h2><p>Pick seats from a clear, live seat map.</p></div></article>
+          <article><span class="feature-number">02</span><div><h2>See the screen view</h2><p>Preview the auditorium from your seat.</p></div></article>
+          <article><span class="feature-number">03</span><div><h2>Settle in sooner</h2><p>Book online and arrive ready for the show.</p></div></article>
+          <a class="strip-link" href="/booking.html">Start booking <span aria-hidden="true">→</span></a>
+        </section>
+      </main>
+
+      <footer class="site-footer"><span>© PVR Cinemas</span><span>Make room for a little movie magic.</span><a href="/booking.html?studio=1">Manage a theater ↗</a></footer>
     </div>
-    <section id="builder" hidden></section>
-    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/home.js"></script>
   </body>
 </html>

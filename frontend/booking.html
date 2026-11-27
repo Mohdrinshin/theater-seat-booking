@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#09090c" />
+    <title>Book seats · PVR Cinemas</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="canvas-wrap">
+        <div id="legend"><i class="av"></i>Available <i class="se"></i>Selected <i class="oc"></i>Occupied</div>
+        <section id="theater-nav" aria-label="Theater navigation">
+          <div class="theater-nav-heading">EXPLORE THEATER</div>
+          <div class="theater-nav-controls">
+            <div class="theater-nav-pad" aria-label="Move around the auditorium">
+              <span></span><button type="button" data-move="forward" aria-label="Move toward the screen" title="Move toward the screen">▲</button><span></span>
+              <button type="button" data-move="left" aria-label="Move left" title="Move left">◀</button><span class="theater-nav-center" aria-hidden="true">✦</span><button type="button" data-move="right" aria-label="Move right" title="Move right">▶</button>
+              <span></span><button type="button" data-move="backward" aria-label="Move toward the back" title="Move toward the back">▼</button><span></span>
+            </div>
+            <div class="theater-nav-height" aria-label="Adjust camera height">
+              <button type="button" data-move="rise" aria-label="Raise camera" title="Raise camera">＋</button>
+              <button type="button" data-move="lower" aria-label="Lower camera" title="Lower camera">−</button>
+            </div>
+          </div>
+          <div class="theater-nav-presets" aria-label="Theater viewpoints">
+            <button type="button" data-view="front">Front</button>
+            <button type="button" data-view="middle">Middle</button>
+            <button type="button" data-view="back">Back</button>
+          </div>
+          <button id="btn-your-seat" class="theater-nav-action" type="button" disabled>◉ Your seat view</button>
+          <button id="btn-best-seat" type="button" disabled>★ Best available view</button>
+          <div id="best-seat-status" role="status" aria-live="polite">Choose a viewpoint or move with the arrows.</div>
+        </section>
+      </div>
+      <aside id="panel"></aside>
+      <div id="toolbar">
+        <a id="home-link" href="/" aria-label="PVR home">PVR Home</a>
+        <button id="btn-orbit">Orbit</button>
+        <button id="btn-seat" disabled>View from seat</button>
+        <button id="btn-audio" type="button" aria-label="Turn ambience on" aria-pressed="false">Sound: Off</button>
+        <button id="btn-quality" type="button" aria-label="Rendering quality: Auto">Quality: Auto</button>
+        <button id="btn-builder">Owner studio</button>
+      </div>
+    </div>
+    <section id="builder" hidden></section>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

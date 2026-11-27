@@ -207,6 +207,9 @@ function addCrimsonCeiling(group, room, theme) {
     mesh.position.set(x, y, z); mesh.userData.accent = true; group.add(mesh);
   };
   const y = room.height - .14;
+  const spotGroup = new THREE.Group();
+  spotGroup.name = 'room accent spotlights';
+  group.add(spotGroup);
   trim(.045, .045, room.depth - 1, -room.width * .46, y, room.depth / 2);
   trim(.045, .045, room.depth - 1, room.width * .46, y, room.depth / 2);
   for (let z = 1.3; z < room.depth - 1; z += 2.6) {
@@ -218,7 +221,7 @@ function addCrimsonCeiling(group, room, theme) {
     spot.position.set(side * room.width * .36, room.height - .28, z);
     spot.target.position.set(side * room.width * .25, .25, z + .4);
     spot.userData.accent = true; spot.target.userData.accent = true;
-    group.add(spot, spot.target);
+    spotGroup.add(spot, spot.target);
   }
   trim(room.width * .88, .12, .14, 0, room.height - .09, 1.1, amber);
 }

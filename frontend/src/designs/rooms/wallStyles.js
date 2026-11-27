@@ -25,6 +25,9 @@ export function addWallStyle(scene, room, theme, pbr = null, ownedTextures = [])
   });
   const style = theme.style;
   if (style === 'crimson-premiere') {
+    const sconceGroup = new THREE.Group();
+    sconceGroup.name = 'room accent wall wash lights';
+    scene.add(sconceGroup);
     for (const side of [-1, 1]) {
       const panelPositions = [];
       for (let z = 1; z < size - 1; z += 1.65) panelPositions.push([side * (room.width / 2 - .06), room.height * .52, z]);
@@ -51,7 +54,7 @@ export function addWallStyle(scene, room, theme, pbr = null, ownedTextures = [])
           const sconceConfig = THEATER_LIGHTING.accents.wallSconce;
           const sconce = new THREE.PointLight(theme.palette.light, sconceConfig.intensity, sconceConfig.distance, sconceConfig.decay);
           sconce.position.set(railX - side * .45, room.height * .62, z + span * .45);
-          sconce.userData.accent = true; scene.add(sconce);
+          sconce.userData.accent = true; sconceGroup.add(sconce);
         }
         const marker = new THREE.Mesh(new THREE.BoxGeometry(.07, .22, .09), lamp);
         marker.position.set(railX - side * .4, .24, z + span * .45);

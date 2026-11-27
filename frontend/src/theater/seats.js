@@ -84,8 +84,14 @@ export class SeatManager {
   }
 
   selectedSeats() { return [...this.selected].map((id) => this.byId.get(id).data); }
+  availableSeats() {
+    return [...this.byId.entries()]
+      .filter(([id, entry]) => entry.data.status === 'available' && !this.selected.has(id))
+      .map(([, entry]) => entry.data);
+  }
+  allSeats() { return [...this.byId.values()].map((entry) => entry.data); }
   pick(raycaster) {
-    const hit = raycaster.intersectObjects(this.group.children, false)[0];
+    const hit = raycaster.intersectObjects(this.meshes, false)[0];
     return hit?.object?.userData?.instanceSeatIds?.[hit.instanceId];
   }
   addContactShadows(seats) {

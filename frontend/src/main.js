@@ -13,6 +13,9 @@ const btnSeat = document.getElementById('btn-seat');
 const btnAudio = document.getElementById('btn-audio');
 const btnQuality = document.getElementById('btn-quality');
 const btnBuilder = document.getElementById('btn-builder');
+const btnBestSeat = document.getElementById('btn-best-seat');
+const btnYourSeat = document.getElementById('btn-your-seat');
+const bestSeatStatus = document.getElementById('best-seat-status');
 const builderRoot = document.getElementById('builder');
 const ambience = new Audio('/assets/audio/ambience.mp3');
 ambience.loop = true;
@@ -21,6 +24,10 @@ let ambienceOn = false;
 let builder = null;
 
 let show = null;
+let previewSeat = null;
+let lastBookedSeatIds = [];
+let lastBookedShowId = null;
+let activeSeatViewId = null;
 let shows = [];
 let selectedShowId = null;
 let busy = false;
@@ -37,13 +44,16 @@ let qualityMode = (() => {
 function updateQualityButton(state = theater?.getQualityState?.()) {
   const label = qualityMode === 'auto' ? 'Auto' : qualityMode[0].toUpperCase() + qualityMode.slice(1);
   btnQuality.textContent = `Quality: ${label}`;
-  const detail = state?.quality ? ` Current level: ${state.quality}.` : '';
+  const fps = Number.isFinite(state?.fps) ? ` About ${Math.round(state.fps)} FPS.` : '';
+  const detail = state?.quality ? ` Current level: ${state.quality}.${fps}` : '';
   btnQuality.setAttribute('aria-label', `Rendering quality: ${label}.${detail}`);
-  btnQuality.title = `Click to change quality. Auto selects quality based on device performance.${detail}`;
+  const calls = Number.isFinite(state?.drawCalls) ? ` Current draw calls: ${state.drawCalls}.` : '';
+  btnQuality.title = `Click to change quality. Auto selects quality based on device performance.${detail}${calls}`;
 }
 
 async function load() {
   loadError = '';
+  previewSeat = null;
   refreshUI();
   try {
     await getHealth();
@@ -84,10 +94,77 @@ async function load() {
 }
 
 function refreshUI() {
-  renderPanel(panel, { show, seats: seats?.selectedSeats() || [], busy, error: loadError,
+  const selectedSeats = seats?.selectedSeats() || [];
+  const seatsById = new Map((seats?.allSeats() || []).map((seat) => [String(seat.id), seat]));
+  // Keep booking order so the selector's First/Second/Third labels match checkout.
+  const bookedSeats = show?.id === lastBookedShowId
+    ? lastBookedSeatIds.map((id) => seatsById.get(String(id))).filter(Boolean)
+    : [];
+  const seatsForView = selectedSeats.length ? selectedSeats : bookedSeats;
+  if (!seatsForView.some((seat) => String(seat.id) === String(activeSeatViewId))) {
+    activeSeatViewId = seatsForView.length ? String(seatsForView[0].id) : null;
+  }
+  renderPanel(panel, { show, seats: seats?.selectedSeats() || [], allSeats: seats?.allSeats() || [],
+    onToggleSeat: (id) => {
+      seats?.toggle(id);
+      const nextSelected = seats?.selectedSeats() || [];
+      const nextViewSeat = nextSelected.find((seat) => String(seat.id) === String(id))
+        || nextSelected.find((seat) => String(seat.id) === String(activeSeatViewId))
+        || nextSelected[0];
+      if (nextViewSeat) {
+        activeSeatViewId = String(nextViewSeat.id);
+        previewSeat = null;
+        theater?.seatView(nextViewSeat);
+        btnSeat.classList.add('active'); btnOrbit.classList.remove('active');
+      }
+      theater?.invalidate(); refreshUI();
+    },
+    viewSeats: seatsForView, viewSeatId: activeSeatViewId,
+    onViewSeat: (id) => {
+      const seat = seatsForView.find((item) => String(item.id) === String(id));
+      if (!seat) return;
+      activeSeatViewId = String(seat.id);
+      previewSeat = null;
+      theater?.seatView(seat);
+      btnSeat.classList.add('active'); btnOrbit.classList.remove('active');
+      refreshUI();
+    },
+    busy, error: loadError,
     shows, paymentMessage, onBook: book, onRetry: load,
-    onShowChange: (id) => { selectedShowId = id; load(); } });
-  btnSeat.disabled = !seats || seats.selected.size === 0;
+    onShowChange: (id) => { selectedShowId = id; activeSeatViewId = null; load(); } });
+  btnSeat.disabled = !seats || (selectedSeats.length === 0 && !previewSeat && bookedSeats.length === 0);
+  btnYourSeat.disabled = seatsForView.length === 0;
+  btnYourSeat.textContent = bookedSeats.length && !selectedSeats.length
+    ? (bookedSeats.length > 1 ? '◉ Booked seats view' : '◉ Booked seat view')
+    : (selectedSeats.length > 1 ? '◉ Your seats view' : '◉ Your seat view');
+  const available = seats?.availableSeats() || [];
+  btnBestSeat.disabled = available.length === 0;
+  if (!available.length) bestSeatStatus.textContent = show ? 'No available seats for this show.' : 'Theater seats will appear here when loaded.';
+  else if (previewSeat) bestSeatStatus.textContent = `Previewing ${seatLabel(previewSeat)} · not selected`;
+  else bestSeatStatus.textContent = `${available.length} available · preview only, select a seat to book.`;
+}
+
+function seatLabel(seat) {
+  return seat.label || `${seat.row_label || seat.row || ''}${seat.seat_number ?? seat.number ?? ''}` || 'seat';
+}
+
+function bestAvailableSeat() {
+  const available = seats?.availableSeats() || [];
+  if (!available.length) return null;
+  const all = seats.allSeats();
+  const zValues = all.map((seat) => Number.isFinite(seat.z) ? seat.z : null).filter((z) => z !== null);
+  const minZ = zValues.length ? Math.min(...zValues) : 0;
+  const maxZ = zValues.length ? Math.max(...zValues) : 1;
+  // A centered seat around 62% of the seating depth gives a balanced view
+  // while avoiding an assumption that the geometrically middle row is best.
+  const idealZ = minZ + (maxZ - minZ) * .62;
+  const depthRange = Math.max(1, maxZ - minZ);
+  return available.reduce((best, seat) => {
+    const x = Number.isFinite(seat.x) ? seat.x : 0;
+    const z = Number.isFinite(seat.z) ? seat.z : idealZ;
+    const score = Math.abs(x) / 12 * .8 + Math.abs(z - idealZ) / depthRange;
+    return !best || score < best.score ? { seat, score } : best;
+  }, null)?.seat || null;
 }
 
 function loadRazorpay() {
@@ -110,7 +187,7 @@ function loadRazorpay() {
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function confirmPayment(order, response) {
+async function confirmPayment(order, response, seatIds = []) {
   try {
     let result = await verifyPayment({
       attempt_id: order.attempt_id,
@@ -123,8 +200,17 @@ async function confirmPayment(order, response) {
       result = await getPaymentStatus(order.attempt_id);
     }
     if (result.status === 'paid') {
+      lastBookedSeatIds = seatIds.map(String);
+      lastBookedShowId = show?.id ?? null;
+      activeSeatViewId = lastBookedSeatIds[0] || null;
       paymentMessage = 'Payment captured. Your seats are confirmed.';
       await load();
+      const bookedSeats = seats?.allSeats().filter((seat) => lastBookedSeatIds.includes(String(seat.id))) || [];
+      if (bookedSeats.length) {
+        const firstBookedSeat = bookedSeats.find((seat) => String(seat.id) === String(activeSeatViewId)) || bookedSeats[0];
+        theater?.seatView(firstBookedSeat);
+        btnSeat.classList.add('active'); btnOrbit.classList.remove('active');
+      }
       alert('Payment successful — your seats are booked.');
     } else if (result.status === 'refunded') {
       paymentMessage = 'The seats could not be confirmed. Razorpay refund has been initiated.';
@@ -169,7 +255,7 @@ async function book() {
       theme: { color: '#c6a14a' },
       handler: (response) => {
         checkoutReturned = true;
-        confirmPayment(order, response);
+        confirmPayment(order, response, ids);
       },
       modal: {
         ondismiss: async () => {
@@ -209,17 +295,83 @@ function bindSeatPicking() {
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, theater.camera);
     const id = seats.pick(ray);
-    if (id !== undefined) { seats.toggle(id); refreshUI(); }
+    if (id !== undefined) {
+      previewSeat = null;
+      seats.toggle(id);
+      const nextSelected = seats.selectedSeats();
+      const nextViewSeat = nextSelected.find((seat) => String(seat.id) === String(id))
+        || nextSelected.find((seat) => String(seat.id) === String(activeSeatViewId))
+        || nextSelected[0];
+      if (nextViewSeat) {
+        activeSeatViewId = String(nextViewSeat.id);
+        theater.seatView(nextViewSeat);
+        btnSeat.classList.add('active'); btnOrbit.classList.remove('active');
+      }
+      theater.invalidate(); refreshUI();
+    }
   });
 }
 
 // --- camera buttons --------------------------------------------------------
-btnOrbit.onclick = () => { theater?.orbitView(); btnOrbit.classList.add('active'); btnSeat.classList.remove('active'); };
+btnOrbit.onclick = () => { previewSeat = null; theater?.orbitView(); btnOrbit.classList.add('active'); btnSeat.classList.remove('active'); refreshUI(); };
 btnSeat.onclick = () => {
-  const first = seats?.selectedSeats()[0];
-  if (!first) return;
-  theater?.seatView(first);
+  if (previewSeat) theater?.seatView(previewSeat);
+  else {
+    const selectedSeats = seats?.selectedSeats() || [];
+    const seatsById = new Map((seats?.allSeats() || []).map((seat) => [String(seat.id), seat]));
+    const bookedSeats = show?.id === lastBookedShowId
+      ? lastBookedSeatIds.map((id) => seatsById.get(String(id))).filter(Boolean)
+      : [];
+    const seatsToView = selectedSeats.length ? selectedSeats : bookedSeats;
+    const seat = seatsToView.find((item) => String(item.id) === String(activeSeatViewId)) || seatsToView[0];
+    if (!seat) return;
+    activeSeatViewId = String(seat.id);
+    theater?.seatView(seat);
+  }
   btnSeat.classList.add('active'); btnOrbit.classList.remove('active');
+};
+document.querySelectorAll('#theater-nav [data-move]').forEach((button) => {
+  button.addEventListener('click', () => {
+    theater?.moveCamera(button.dataset.move);
+    btnOrbit.classList.remove('active');
+    btnSeat.classList.remove('active');
+  });
+});
+document.querySelectorAll('#theater-nav [data-view]').forEach((button) => {
+  button.addEventListener('click', () => {
+    previewSeat = null;
+    activeSeatViewId = null;
+    theater?.viewPreset(button.dataset.view);
+    btnOrbit.classList.remove('active');
+    btnSeat.classList.remove('active');
+    refreshUI();
+  });
+});
+btnBestSeat.onclick = () => {
+  const candidate = bestAvailableSeat();
+  if (!candidate) return;
+  previewSeat = candidate;
+  activeSeatViewId = null;
+  theater?.seatView(candidate);
+  btnSeat.classList.add('active');
+  btnOrbit.classList.remove('active');
+  refreshUI();
+};
+btnYourSeat.onclick = () => {
+  const selectedSeats = seats?.selectedSeats() || [];
+  const seatsById = new Map((seats?.allSeats() || []).map((seat) => [String(seat.id), seat]));
+  const bookedSeats = !selectedSeats.length && show?.id === lastBookedShowId
+    ? lastBookedSeatIds.map((id) => seatsById.get(String(id))).filter(Boolean)
+    : [];
+  const seatsToView = selectedSeats.length ? selectedSeats : bookedSeats;
+  if (!seatsToView.length) return;
+  previewSeat = null;
+  const seat = seatsToView.find((item) => String(item.id) === String(activeSeatViewId)) || seatsToView[0];
+  activeSeatViewId = String(seat.id);
+  theater?.seatView(seat);
+  btnSeat.classList.add('active');
+  btnOrbit.classList.remove('active');
+  refreshUI();
 };
 btnOrbit.classList.add('active');
 
@@ -264,4 +416,7 @@ btnBuilder.onclick = async () => {
   });
 };
 
-load();
+const initialLoad = load();
+if (new URLSearchParams(window.location.search).get('studio') === '1') {
+  initialLoad.finally(() => btnBuilder.click());
+}

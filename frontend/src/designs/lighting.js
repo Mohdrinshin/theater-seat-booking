@@ -5,6 +5,7 @@ export const THEATER_LIGHTING = Object.freeze({
   },
   ambient: { color: 0xb47c73, intensity: 0.8 },
   hemisphere: { sky: 0x9b7784, ground: 0x26110f, intensity: 1.2 },
+  ceiling: { panelColor: 0x1d1a1d, trimColor: 0x4b3527, glowColor: 0xffd3a3, glowIntensity: 1.25, washColor: 0xffd1a6, washIntensity: 5.5, washDistanceScale: 0.74, washAngle: Math.PI / 5, washPenumbra: 0.88, washDecay: 1.7, classicCornice: 0x29171c, classicInset: 0x382127, classicGold: 0x76552e, classicGlow: 0xffc27d, corniceDrop: 0.56, corniceWidthScale: 0.15, coveIntensity: 1.5 },
   screenArea: { color: 0xdceaff, intensity: 5, widthScale: 0.8, heightScale: 0.8, surfaceOffset: 0.24, targetYScale: 0.55, targetZScale: 0.45 },
   screenFill: { color: 0xffc1a1, intensity: 14.5, lowIntensity: 8, distanceScale: 0.8, yScale: 0.85, zOffset: 2.8, decay: 2, pulseAmplitude: 0.35, pulseRate: 1.2 },
   screenLowerFill: { color: 0xf06a60, intensity: 2.5, distanceScale: 0.47, y: 2.8, zOffset: 6.5, decay: 2 },
